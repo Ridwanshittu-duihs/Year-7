@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Maths Rally · Year 7 team quiz</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --canvas:#fff;--paper:#f8f8f6;--line:#e3e5e7;--strong-line:#89929c;
+  --text:#202832;--muted:#58636f;--blue:#14599b;--blue-bg:#e7f2fb;
+  --button:#155fa5;--green:#1b6742;--green-bg:#e8f2ec;
+  --red:#96362f;--red-bg:#fceae8;--track:#e8e9e8;--veil:#14233188;
+  --teal:#167b80;--gold:#ab751d;
+}
+@media(prefers-color-scheme:dark){
+ :root{--canvas:#191d21;--paper:#22272c;--line:#414a53;--strong-line:#8995a0;
+ --text:#f3f6f8;--muted:#c1c9d0;--blue:#a7d0f8;--blue-bg:#24384c;
+ --button:#155fa5;--green:#b6e4c7;--green-bg:#21382b;--red:#ffb7af;--red-bg:#402725;
+ --track:#414950;--veil:#05090dc9;--teal:#71d1d2;--gold:#f0c16b}
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--text);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input{font:inherit}button{cursor:pointer;min-height:44px}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+h1,h2,p{margin:0}h1{font-size:clamp(1.65rem,4vw,2.5rem);line-height:1.04;letter-spacing:-.045em}
+h2{letter-spacing:-.025em;line-height:1.22}
+sup{line-height:0}
+.wrap{width:min(100% - 52px,1180px);margin:auto;padding:22px 0 28px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:17px}
+.brand{display:flex;align-items:center;gap:13px}
+.flag{width:36px;height:36px;border-radius:8px;border:1px solid var(--strong-line);color:var(--blue);
+ background:repeating-conic-gradient(currentColor 0% 25%,transparent 0% 50%) 50% / 16px 16px;flex:none}
+.eyebrow{font-size:.83rem;font-weight:780;letter-spacing:.075em;text-transform:uppercase;color:var(--blue)}
+.brand .eyebrow{margin-bottom:4px}
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:end}
+.btn{border:1px solid var(--strong-line);border-radius:8px;background:var(--canvas);color:var(--text);padding:8px 14px;font-weight:700}
+.btn:hover:not(:disabled){background:var(--blue-bg)}
+.btn.primary{color:#fff;background:var(--button);border-color:var(--button);padding:9px 17px}
+.btn.primary:hover:not(:disabled){background:#0c4b82}
+.btn:disabled{opacity:.55}
+.secondary-info{color:var(--muted);font-size:.9rem}
+.garage{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;list-style:none;padding:0;margin:0 0 18px}
+.team{display:flex;flex-direction:column;min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px 9px 9px;position:relative}
+.team.current{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);background:var(--blue-bg)}
+.team-top,.team-foot{display:flex;justify-content:space-between;align-items:baseline;gap:4px;flex-wrap:wrap;font-size:.84rem}
+.team-top{font-weight:800}
+.team .points{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:700}
+.car{height:44px;display:grid;place-items:center;margin:2px 0;font-size:2rem;line-height:1}
+.team-name{font-weight:730;font-size:.88rem}
+.trim{color:var(--muted);font-size:.78rem}
+.track{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:8px}
+.track i{height:4px;border-radius:3px;background:var(--track)}
+.track i.lit{background:var(--blue)}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,3vw,28px)}
+.ready{display:grid;grid-template-columns:1.08fr .92fr;align-items:center;gap:26px;min-height:320px}
+.ready h2,.summary h2{font-size:clamp(2rem,5vw,3.2rem);margin:4px 0 12px;line-height:1.03}
+.ready p,.summary p{max-width:58ch;color:var(--muted);margin:0 0 16px}
+.rounds{padding:0;margin:0;list-style:none;display:grid;gap:6px;counter-reset:r}
+.rounds li{counter-increment:r;display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;background:var(--canvas);padding:7px 10px;font-weight:680}
+.rounds li::before{content:"0" counter(r);font-size:.85rem;font-weight:800;color:var(--blue);min-width:2ch}
+.topic-note{border-left:4px solid var(--teal);padding:9px 12px;background:var(--blue-bg);border-radius:6px;color:var(--text);font-size:.92rem;margin-top:12px}
+.turn-meta{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:5px 14px;margin-bottom:9px}
+.topic{font-size:clamp(1.05rem,2.3vw,1.3rem);font-weight:760}
+.topic strong{color:var(--blue)}
+.question{font-size:clamp(1.45rem,3.5vw,2.05rem);margin:7px 0}
+.question:focus,.feedback h3:focus,.summary h2:focus{outline:none}
+.helper{color:var(--muted);margin:4px 0 14px;max-width:70ch}
+.choices{border:0;margin:0;padding:0;min-inline-size:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.choice{min-width:0;position:relative;display:flex;align-items:center;gap:11px;min-height:55px;background:var(--canvas);border:1px solid var(--strong-line);border-radius:8px;padding:7px 10px;font-size:clamp(1rem,1.9vw,1.2rem);font-weight:680;cursor:pointer}
+.choice input{position:absolute;opacity:0;inline-size:1px;block-size:1px}
+.choice:has(:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
+.choice:hover:not(.inactive),.choice:has(:checked):not(.inactive){background:var(--blue-bg);border-color:var(--blue)}
+.choice:has(:checked) .letter{background:var(--button);color:#fff;border-color:var(--button)}
+.choice.correct-choice{border-color:var(--green);background:var(--green-bg)}
+.choice.wrong-choice{border-color:var(--red);background:var(--red-bg)}
+.letter{display:grid;place-items:center;min-width:30px;height:30px;border-radius:5px;border:1px solid var(--line);font-size:.86rem;color:var(--muted);background:var(--paper);flex:none}
+.inactive{cursor:default}
+.optlabel{min-width:0}
+.option-note{font-size:.82rem;margin-left:auto;font-weight:750;color:var(--green)}
+.wrong-choice .option-note{color:var(--red)}
+.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:13px}
+.feedback{border:1px solid var(--green);background:var(--green-bg);border-radius:8px;padding:10px 13px;margin-top:12px}
+.feedback.missed{border-color:var(--red);background:var(--red-bg)}
+.feedback h3{font-size:1.05rem;margin:0 0 4px;color:var(--green)}
+.feedback.missed h3{color:var(--red)}
+.feedback .explain{color:var(--text)}
+.summary ul{list-style:none;padding:0;margin:0 0 17px;max-width:620px}
+.summary li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:8px 0}
+.summary .placing{font-variant-numeric:tabular-nums}
+.foot{margin-top:10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.visual{margin:10px 0 13px;background:var(--canvas);border:1px solid var(--line);border-radius:9px;padding:10px;overflow:auto}
+.visual figcaption{font-weight:760;color:var(--blue);padding:0 0 7px}
+.visual table{border-collapse:collapse;width:100%;font-size:clamp(.9rem,1.5vw,1.03rem);font-variant-numeric:tabular-nums}
+.visual th,.visual td{padding:6px;border:1px solid var(--strong-line);text-align:center}
+.visual th{background:var(--blue-bg);font-weight:750}
+.visual .highlight{background:var(--green-bg);font-weight:800}
+.visual .chips{display:flex;gap:8px;flex-wrap:wrap}
+.visual .chips span{display:grid;place-items:center;border:1px solid var(--line);background:var(--paper);border-radius:7px;min-width:45px;min-height:40px;font-weight:750;padding:5px 10px}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+dialog{color:var(--text);background:var(--canvas);border:1px solid var(--line);border-radius:12px;padding:0;width:min(760px,calc(100% - 28px));max-height:86vh}
+dialog::backdrop{background:var(--veil)}
+.dialog-header{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;gap:10px;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--canvas);z-index:1}
+.dialog-header h2{font-size:1.35rem}
+.dialog-body{padding:12px 18px 18px;overflow:auto}
+.dialog-body details{border-bottom:1px solid var(--line)}
+.dialog-body summary{font-weight:750;min-height:44px;padding:10px 0;cursor:pointer}
+.dialog-body ol{padding-left:24px;margin:0 0 12px}
+.dialog-body li+li{margin-top:9px}
+.dialog-body li span{display:block;color:var(--muted)}
+.dialog-body .answer{font-weight:750;color:var(--green)}
+@media(max-width:850px){.garage{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){
+ .wrap{width:calc(100% - 28px);padding-top:14px}
+ .top{align-items:flex-start;gap:8px;margin-bottom:12px}
+ .brand{gap:8px}.flag{width:27px;height:27px}
+ .toolbar{gap:4px;flex-wrap:nowrap}
+ .toolbar .btn{padding:6px 8px;font-size:.85rem}
+ .garage{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:12px}
+ .team{padding:6px}.car{height:30px;font-size:1.55rem}
+ .team-name{font-size:.78rem}.team-foot{display:block}.trim{display:block;font-size:.72rem}
+ .ready{grid-template-columns:1fr;min-height:0;gap:16px}
+ .ready h2,.summary h2{font-size:2rem}
+ .choices{grid-template-columns:1fr}.choice{min-height:48px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="top">
+  <div class="brand"><span aria-hidden="true" class="flag"></span><div><p class="eyebrow">Year 7 · Six-group team quiz</p><h1>Maths Rally</h1></div></div>
+  <div class="toolbar">
+   <button class="btn" id="keyButton" type="button">Teacher answer key</button>
+   <button class="btn" id="resetButton" type="button" hidden>Reset</button>
+  </div>
+ </header>
+ <ol class="garage" id="garage" aria-label="Live team scores and progress"></ol>
+ <main id="stage"></main>
+ <footer class="foot secondary-info"><span>6 groups · 5 topic rounds · 30 questions</span><span>Each correct answer earns 1 point · 5 points available per group.</span></footer>
+</div>
+
+<dialog id="keyDialog" aria-labelledby="keyTitle">
+ <div class="dialog-header"><h2 id="keyTitle">Teacher answer key</h2><button type="button" class="btn" id="closeKey" autofocus>Close</button></div>
+ <div class="dialog-body" id="keyBody"></div>
+</dialog>
+<dialog id="resetDialog" aria-labelledby="resetTitle">
+ <div class="dialog-header"><h2 id="resetTitle">Reset the rally?</h2></div>
+ <div class="dialog-body">
+  <p>This clears all answers and scores on this device.</p>
+  <div class="actions"><button type="button" class="btn" id="cancelReset" autofocus>Keep playing</button><button type="button" class="btn primary" id="confirmReset">Reset rally</button></div>
+ </div>
+</dialog>
+
+<script>
+'use strict';
+
+const teams = [
+ {name:'Red Rockets',car:'🏎️',colour:'#c94d48'},
+ {name:'Blue Bolts',car:'🚙',colour:'#2875b9'},
+ {name:'Green Gear',car:'🚗',colour:'#31845b'},
+ {name:'Gold Racers',car:'🚕',colour:'#b88628'},
+ {name:'Purple Piston',car:'🏁',colour:'#7957a6'},
+ {name:'Orange Orbit',car:'🚘',colour:'#c36d2d'}
+];
+const levels=['At the starting line','First gear','Second gear','Fast lane','Turbo','Champion'];
+
+const topics=[
+ 'Place value in integers',
+ 'Powers of ten and fractional column headings',
+ 'Ordering and comparing numbers',
+ 'Prime numbers and prime factor expressions',
+ 'Highest common factor (HCF) and lowest common multiple (LCM)'
+];
+
+const pick=(text,choices,answer,why,visual='')=>({text,choices,answer,why,visual});
+function table(title,heads,rows){
+ return `<figure class="visual"><figcaption>${title}</figcaption><table><thead><tr>${heads.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map((v,i)=>i===0?`<th scope="row">${v}</th>`:`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></figure>`;
+}
+function chips(title,items){
+ return `<figure class="visual"><figcaption>${title}</figcaption><div class="chips">${items.map(v=>`<span>${v}</span>`).join('')}</div></figure>`;
+}
+
+const rounds=[
+ // Round 1: place value in integers
+ [
+  pick('What is the value of the digit 6 in 4,672,915?',
+   ['600,000','60,000','6,000,000','6,000'],0,
+   'The 6 is in the hundred-thousands column. Its value is 6 × 100,000 = 600,000.',
+   table('Place-value positions',['Column','Millions','Hundred thousands','Ten thousands','Thousands','Hundreds','Tens','Ones'],[['Digit','4','6','7','2','9','1','5']])),
+  pick('What is the value of the digit 4 in 8,043,261?',
+   ['400','4,000','40,000','400,000'],2,
+   'Read the columns from right to left: ones, tens, hundreds, thousands, ten thousands. The 4 is worth 40,000.'),
+  pick('Which digit is in the hundred-thousands column in 3,815,204?',
+   ['8','1','5','3'],0,
+   'The 3 is in the millions column, the 8 is in the hundred-thousands column, and the 1 is in the ten-thousands column.'),
+  pick('Which expanded form represents 2,304,057?',
+   ['2,000,000 + 30,000 + 4,000 + 50 + 7','2,000,000 + 300,000 + 4,000 + 50 + 7','2,000,000 + 300,000 + 40,000 + 50 + 7','2,000,000 + 300,000 + 4,000 + 500 + 7'],1,
+   'Split the number by place value: 2 millions, 3 hundred-thousands, 0 ten-thousands, 4 thousands, 0 hundreds, 5 tens and 7 ones.'),
+  pick('What is 10 times 56,309?',
+   ['56,309','563,090','5,630,900','56,309,000'],1,
+   'Multiplying by 10 moves every digit one place to the left, so 56,309 becomes 563,090.'),
+  pick('In 9,081,407, which digit has a value of 80,000?',
+   ['8','0','1','4'],0,
+   'The 8 is in the ten-thousands column, so its value is 8 × 10,000 = 80,000.')
+ ],
+ // Round 2: powers of ten and fractional column headings
+ [
+  pick('Which power of ten is equal to 1,000?',
+   ['10²','10³','10⁴','10⁻³'],1,
+   '10³ means 10 × 10 × 10 = 1,000. The small raised number tells us how many factors of 10 are multiplied.'),
+  pick('Which fraction is equal to 10⁻²?',
+   ['1/10','1/100','1/1,000','100'],1,
+   'A negative power gives a reciprocal: 10⁻² = 1/(10²) = 1/100.'),
+  pick('In 6.42, what is the value of the digit 4?',
+   ['4','4/100 (0.04)','4/10 (0.4)','40'],2,
+   'The first column after the decimal point is tenths. The 4 is worth four tenths, or 4/10 = 0.4.',
+   table('Place-value columns',['Position','Ones','Tenths','Hundredths'],[['Digit in 6.42','6','4','2'],['Column value','1','1/10','1/100']])),
+  pick('Which expression represents 3,205 using powers of ten?',
+   ['3×10² + 2×10³ + 5×10⁰','3×10³ + 2×10² + 5×10¹','3×10³ + 2×10² + 0×10¹ + 5×10⁰','3×10³ + 2×10¹ + 5×10⁰'],2,
+   'The digits represent 3 thousands, 2 hundreds, 0 tens and 5 ones: 3×10³ + 2×10² + 0×10¹ + 5×10⁰.'),
+  pick('Which power of ten represents the fractional column heading one thousandth (1/1,000)?',
+   ['10⁻¹','10⁻²','10⁻³','10³'],2,
+   '10⁻³ = 1/(10 × 10 × 10) = 1/1,000. The negative exponent indicates a fractional place-value column.'),
+  pick('Which power of ten is equal to one tenth (0.1)?',
+   ['10¹','10⁻¹','10⁻²','10⁰'],1,
+   'One tenth is 1/10. A negative power gives a reciprocal, so 10⁻¹ = 1/10 = 0.1.')
+ ],
+ // Round 3: order and compare numbers
+ [
+  pick('Put these integers in ascending order: −7, 3, 0, −2.',
+   ['−7, −2, 0, 3','3, 0, −2, −7','−2, −7, 0, 3','−7, 0, −2, 3'],0,
+   'Ascending means smallest to largest. Negative numbers are below zero, and −7 is smaller than −2.'),
+  pick('Which number is greater: −305 or −350?',
+   ['−350','−305','They are equal','Not enough information'],1,
+   'On a number line, −305 is to the right of −350 because it is closer to zero. So −305 is greater.'),
+  pick('Order these from smallest to largest: −1,245; −1,254; −1,205; −1,240.',
+   ['−1,205; −1,240; −1,245; −1,254','−1,254; −1,245; −1,240; −1,205','−1,254; −1,240; −1,245; −1,205','−1,245; −1,254; −1,205; −1,240'],1,
+   'For negative numbers, the number with the greatest distance below zero is the smallest. Therefore −1,254 comes first, then −1,245, −1,240 and −1,205.'),
+  pick('Choose the correct symbol: −8 ___ −12.',
+   ['<','>','=','≤'],1,
+   '−8 is greater than −12 because −8 is further to the right on a number line.'),
+  pick('Which is the smallest number?',
+   ['−19','−91','−9','1'],1,
+   '−91 is the smallest because it is furthest to the left on the number line. For negative integers, the one with the greatest distance below zero is the smallest.'),
+  pick('Which is the greatest integer: −17, −8, 0 or −2?',
+   ['−17','−8','0','−2'],2,
+   'Zero is greater than every negative integer. It is to the right of all four values on a number line.')
+ ],
+ // Round 4: primes and prime factor expressions
+ [
+  pick('Which of these numbers is prime?',
+   ['21','27','29','33'],2,
+   '29 has exactly two positive factors: 1 and 29. The other numbers have additional factors.'),
+  pick('Why is 1 not a prime number?',
+   ['It is even','It has only one positive factor','It has three positive factors','It is larger than 0'],1,
+   'A prime number has exactly two different positive factors: 1 and itself. The number 1 has only one positive factor.'),
+  pick('Which is the prime factorisation of 42?',
+   ['2 × 21','3 × 14','2 × 3 × 7','6 × 7'],2,
+   '42 = 2 × 21 = 2 × 3 × 7. All the factors in the final expression are prime numbers.'),
+  pick('Which prime factor expression is equal to 60?',
+   ['2 × 3 × 10','2² × 3 × 5','2 × 3² × 5','2² × 15'],1,
+   '60 = 2 × 30 = 2 × 2 × 15 = 2² × 3 × 5. Each factor is prime.',
+   chips('Build the prime factorisation',['60','2','30','2','15','3','5'])),
+  pick('Which number is represented by 2³ × 5?',
+   ['20','30','40','80'],2,
+   '2³ = 2 × 2 × 2 = 8. Then 8 × 5 = 40.'),
+  pick('Which of these numbers is composite (not prime)?',
+   ['31','37','39','41'],2,
+   '39 is composite because 3 + 9 = 12, and 39 is divisible by 3: 39 = 3 × 13.')
+ ],
+ // Round 5: HCF and LCM
+ [
+  pick('What is the highest common factor (HCF) of 12 and 18?',
+   ['2','3','6','36'],2,
+   'Factors of 12: 1, 2, 3, 4, 6, 12. Factors of 18: 1, 2, 3, 6, 9, 18. The greatest common factor is 6.'),
+  pick('What is the lowest common multiple (LCM) of 4 and 6?',
+   ['8','10','12','24'],2,
+   'Multiples of 4: 4, 8, 12, 16, … Multiples of 6: 6, 12, 18, … The first shared positive multiple is 12.',
+   table('Compare the multiples',['Step','Multiples of 4','Multiples of 6'],[['1','4','6'],['2','8','12'],['3','12','18'],['4','16','24']])),
+  pick('What is the HCF of 24 and 36?',
+   ['6','8','12','18'],2,
+   '24 = 2³ × 3 and 36 = 2² × 3². The common prime factors with the smallest powers give 2² × 3 = 12.'),
+  pick('What is the LCM of 8 and 12?',
+   ['16','20','24','48'],2,
+   'Multiples of 8 include 8, 16, 24. Multiples of 12 include 12, 24. The smallest shared multiple is 24.'),
+  pick('What is the lowest common multiple (LCM) of 9 and 12?',
+   ['18','24','36','108'],2,
+   'Multiples of 9: 9, 18, 27, 36. Multiples of 12: 12, 24, 36. The first shared positive multiple is 36.'),
+  pick('Two lights flash together. One flashes every 6 seconds and the other every 8 seconds. After how many seconds will they next flash together?',
+   ['14 seconds','18 seconds','24 seconds','48 seconds'],2,
+   'Find the LCM of 6 and 8. Multiples of 6: 6, 12, 18, 24. Multiples of 8: 8, 16, 24. They next flash together after 24 seconds.')
+ ]
+];
+
+const helpers=[
+ 'Use the place-value columns. A digit’s value depends on its position.',
+ 'Think of positive powers as larger place values and negative powers as fractional place values.',
+ 'Locate each number on a number line. Remember: negative numbers closer to zero are greater.',
+ 'A prime number has exactly two different positive factors. Keep dividing by prime factors.',
+ 'HCF means the greatest shared factor. LCM means the first positive shared multiple.'
+];
+
+const TEAM_COUNT=6;
+const ROUND_COUNT=5;
+const N=TEAM_COUNT*ROUND_COUNT;
+const storageKey='maths-rally-y7-six-groups-v1';
+const fresh=()=>({started:false,index:0,answers:[]});
+function load(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(storageKey));
+  if(saved&&typeof saved.started==='boolean'&&Number.isInteger(saved.index)&&saved.index>=0&&saved.index<=N&&Array.isArray(saved.answers)&&(saved.answers.length===saved.index||saved.answers.length===saved.index+1)&&saved.answers.length<=N&&saved.answers.every(a=>Number.isInteger(a)&&a>=0&&a<4))return saved;
+ }catch(_){}
+ return fresh();
+}
+let state=load();
+const $=id=>document.getElementById(id);
+const roundOf=index=>Math.floor(index/TEAM_COUNT);
+const positionOf=index=>index%TEAM_COUNT;
+// Rotate the first group each round while ensuring every group answers once in every topic.
+const teamOf=index=>(positionOf(index)+roundOf(index))%TEAM_COUNT;
+const questionOf=index=>rounds[roundOf(index)][positionOf(index)];
+const score=()=>{
+ const totals=Array(TEAM_COUNT).fill(0);
+ state.answers.forEach((a,i)=>{if(a===questionOf(i).answer)totals[teamOf(i)]++;});
+ return totals;
+};
+function renderGarage(scores,current){
+ $('garage').innerHTML=teams.map((team,i)=>{
+  const n=scores[i];
+  return `<li class="team${i===current?' current':''}"${i===current?' aria-current="true"':''}>
+   <div class="team-top"><span>Group ${i+1}</span><span class="points">${n}/5</span></div>
+   <div class="car" aria-hidden="true">${team.car}</div>
+   <div class="team-foot"><span class="team-name">${team.name}</span><span class="trim">${levels[n]}</span></div>
+   <div class="track" aria-hidden="true">${Array.from({length:5},(_,j)=>`<i class="${j<n?'lit':''}"></i>`).join('')}</div>
+  </li>`;
+ }).join('');
+}
+function save(){try{localStorage.setItem(storageKey,JSON.stringify(state));}catch(_){}}
+
+function show(focus){
+ const scores=score();
+ const i=state.index;
+ const current=state.started&&i<N?teamOf(i):-1;
+ renderGarage(scores,current);
+ $('resetButton').hidden=!state.started;
+
+ if(!state.started){
+  $('stage').innerHTML=`<section class="panel ready" aria-labelledby="readyTitle">
+   <div>
+    <div class="eyebrow">Starting grid</div>
+    <h2 id="readyTitle" tabindex="-1">Six groups. Five topics. One rally.</h2>
+    <p>Each group answers one question in every topic round. There are six questions in each round, one for each group. The starting group rotates each round so every group gets a turn on every topic.</p>
+    <p><strong>Scoring:</strong> one point for each correct answer. Each group can score up to 5 points.</p>
+    <button type="button" class="btn primary" id="start">Start the rally</button>
+    <div class="topic-note"><strong>Topic 2 note:</strong> “Exponential and fractional column headings” is treated as place-value columns written as powers of ten and fractions, for example 10<sup>−1</sup> = 1/10.</div>
+   </div>
+   <ol class="rounds" aria-label="The five topic rounds">${topics.map(x=>`<li>${x}</li>`).join('')}</ol>
+  </section>`;
+  $('start').onclick=()=>{state.started=true;save();show('prompt');};
+  if(focus)$('start').focus();
+  return;
+ }
+
+ if(i===N){
+  const best=Math.max(...scores);
+  const winners=scores.map((n,t)=>n===best?t:-1).filter(t=>t!==-1);
+  const winnerNames=winners.map(t=>`Group ${t+1}`);
+  const nameList=new Intl.ListFormat('en-GB',{style:'long',type:'conjunction'}).format(winnerNames);
+  $('stage').innerHTML=`<section class="panel summary" aria-labelledby="finish">
+   <div class="eyebrow">Finish line</div>
+   <h2 id="finish" tabindex="-1">${winners.length===1?nameList+' wins!':'It’s a tie!'}</h2>
+   <p>${winners.length===1?`${teams[winners[0]].name} finishes first with ${best} points.`:`${nameList} share first place with ${best} points each.`}</p>
+   <ul aria-label="Final standings">${scores.map((n,t)=>({n,t})).sort((a,b)=>b.n-a.n||a.t-b.t).map(({n,t},rank)=>`<li><span><strong>${rank+1}. Group ${t+1}</strong> · ${teams[t].name}</span><strong class="placing">${n}/5</strong></li>`).join('')}</ul>
+   <button type="button" class="btn primary" id="again">Play again</button>
+  </section>`;
+  $('again').onclick=()=>$('resetDialog').showModal();
+  if(focus)$('finish').focus();
+  return;
+ }
+
+ const r=roundOf(i),pos=positionOf(i),t=teamOf(i),q=questionOf(i);
+ const answered=state.answers.length>i;
+ const a=answered?state.answers[i]:null;
+ const ok=answered&&a===q.answer;
+ const teamQuestionNumber=r+1;
+
+ let explain='';
+ if(answered){
+  const correctCount=scores[t];
+  const heading=ok?`Correct! Group ${t+1} earns one point.`:`Not quite. Group ${t+1} does not score this turn.`;
+  explain=`<div class="feedback${ok?'':' missed'}"><h3 id="feedbackTitle" tabindex="-1">${heading}</h3>
+   <p class="explain"><strong>Correct answer:</strong> ${q.choices[q.answer]}</p>
+   <p class="explain">${q.why}</p></div>`;
+ }
+ const meta=`<div class="turn-meta">
+  <p class="topic"><strong>Round ${r+1}:</strong> ${topics[r]}</p>
+  <p class="secondary-info">Group ${t+1} · ${teams[t].name} · Question ${i+1} of ${N}</p>
+ </div>`;
+ const prompt=`<div class="question"><h2 id="prompt" tabindex="-1" style="font-size:inherit">${q.text}</h2></div>`;
+ const visual=q.visual?`<div class="visual-wrap">${q.visual}</div>`:'';
+ const action=`<div class="actions"><button type="${answered?'button':'submit'}" class="btn primary" id="action"${answered?'':' disabled'}>${answered?(i===N-1?'See final scores':r===ROUND_COUNT-1?'Next group':'Next turn'):'Lock in answer'}</button></div>`;
+ const response=`<div class="response"><p class="helper" id="choiceHelp">${helpers[r]}</p>
+  <fieldset class="choices" aria-describedby="choiceHelp"><legend class="visually-hidden">Choose one answer</legend>
+  ${q.choices.map((o,j)=>{
+   const correct=answered&&j===q.answer;
+   const wrong=answered&&!ok&&a===j;
+   return `<label class="choice${answered?' inactive':''}${correct?' correct-choice':''}${wrong?' wrong-choice':''}">
+    <input type="radio" name="answer" value="${j}" ${answered?'disabled':''} ${answered&&a===j?'checked':''}>
+    <span class="letter" aria-hidden="true">${'ABCD'[j]}</span><span class="optlabel">${o}</span>
+    ${correct?'<span class="option-note">Correct</span>':wrong?'<span class="option-note">Your choice</span>':''}
+   </label>`;
+  }).join('')}</fieldset>${explain}${action}</div>`;
+ $('stage').innerHTML=`<section aria-labelledby="prompt" class="panel">${meta}<form id="turnForm">${prompt}${visual}${response}</form></section>`;
+
+ if(answered){
+  $('action').onclick=()=>{state.index++;save();show('prompt');};
+  if(focus)$('feedbackTitle').focus();
+  return;
+ }
+ const form=$('turnForm');
+ const read=()=>{const chosen=form.querySelector('input:checked');return chosen?Number(chosen.value):null;};
+ form.onchange=()=>{$('action').disabled=read()===null;};
+ form.onsubmit=e=>{
+  e.preventDefault();
+  const selected=read();
+  if(selected!==null&&state.answers.length===i){
+   state.answers.push(selected);
+   save();
+   show('feedbackTitle');
+  }
+ };
+ if(focus)$('prompt').focus();
+}
+
+function makeKey(){
+ return `<p class="secondary-info">Each group answers one question in every round. Group order rotates each round. One point is awarded for each correct answer.</p>
+ ${rounds.map((round,r)=>`<details><summary>Round ${r+1}: ${topics[r]}</summary><ol>
+ ${round.map((q,pos)=>{
+  const t=(pos+r)%TEAM_COUNT;
+  return `<li><strong>Group ${t+1}: ${q.text}</strong><span class="answer">Answer: ${q.choices[q.answer]}</span><span>${q.why}</span></li>`;
+ }).join('')}
+ </ol></details>`).join('')}`;
+}
+$('keyButton').onclick=()=>{$('keyBody').innerHTML=makeKey();$('keyDialog').showModal();};
+$('closeKey').onclick=()=>$('keyDialog').close();
+$('resetButton').onclick=()=>$('resetDialog').showModal();
+$('cancelReset').onclick=()=>$('resetDialog').close();
+$('confirmReset').onclick=()=>{$('resetDialog').close();state=fresh();save();show('start');};
+
+if(rounds.length!==ROUND_COUNT||rounds.some(r=>r.length!==TEAM_COUNT))throw new Error('The quiz must contain six questions in each of five rounds.');
+show();
+</script>
+</body>
+</html>
